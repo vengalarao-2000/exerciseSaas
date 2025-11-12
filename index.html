@@ -1,0 +1,35 @@
+<!doctype html>
+
+<html>
+
+<head>
+    <title>Label Detection</title>
+</head>
+
+<body>
+    <h1>Label Detection with Google Vision API</h1>
+    <h3>Upload an image</h3>
+    <!-- take only imae input from users -->
+    <form id="imgInp" action="/upload" method="POST" enctype="multipart/form-data">
+        <input type="file" name="userInp" accept="image/*" required />
+        <button type="submit">Get Labels</button>
+    </form>
+    <!-- preformatted text for displaying labels -->
+    <pre id="labels"></pre>
+</body>
+
+<script>
+    // add an event listener that calls vision API for label detection on form submission
+    const form = document.getElementById("imgInp");
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        // display the labels in the preformatted text area
+        document.getElementById('labels').textContent = data.labels?.map(item => `${item.description} (${item.score.toFixed(2)})`).join('\n') || JSON.stringify(data, null, 2);
+    });
+
+</script>
+
+</html>

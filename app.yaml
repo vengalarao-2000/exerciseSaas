@@ -1,0 +1,7 @@
+service: default
+runtime: nodejs20
+#specify which service account to use
+service_account: vision-runner@quiet-walker-474423-u8.iam.gserviceaccount.com
+
+env_variables:
+  NODE_ENV: "production"
