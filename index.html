@@ -21,15 +21,43 @@
 <script>
     // add an event listener that calls vision API for label detection on form submission
     const form = document.getElementById("imgInp");
+    const labelsEl = document.getElementById('labels');
+
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const formData = new FormData(form);
-        const res = await fetch('/upload', { method: 'POST', body: formData });
-        const data = await res.json();
-        // display the labels in the preformatted text area
-        document.getElementById('labels').textContent = data.labels?.map(item => `${item.description} (${item.score.toFixed(2)})`).join('\n') || JSON.stringify(data, null, 2);
-    });
 
+        const fileInput = form.querySelector('input[name="userInp"]');
+        const file = fileInput.files[0];
+        if (!file) {
+            //when user tries to submit without choosing a file
+            alert('Please choose a file.');
+            return;
+        }
+        if (!file.type.startsWith('image/')) {
+            //only allow image files
+            alert('Only image files (PNG/JPG) are accepted.');
+            return;
+        }
+
+        const formData = new FormData(form);
+        try {
+            const res = await fetch('/upload', { method: 'POST', body: formData });
+            const payload = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                alert(payload.error || 'Upload failed. Only images are accepted.');
+                return;
+            }
+            // display the labels in the preformatted text area
+            const lines = (payload.labels || []).map(
+                item => `${item.description} (${(item.score || 0).toFixed(2)})`
+            );
+            labelsEl.textContent = lines.join('\n') || 'No labels found.';
+        } catch (e) {
+            alert('Network error. Please try again.');
+        }
+    });
 </script>
+
 
 </html>
